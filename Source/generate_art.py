@@ -1,0 +1,75 @@
+from argparse import ArgumentParser
+from io import BytesIO
+from pathlib import Path
+
+from PIL import Image
+
+
+PALETTE = (
+    (0.00, (14, 8, 3)),
+    (0.18, (100, 65, 20)),
+    (0.42, (220, 160, 56)),
+    (0.70, (255, 209, 113)),
+    (1.00, (255, 245, 206)),
+)
+
+
+def decode(path):
+    data = bytearray(path.read_bytes())
+    if data[:4] == b"DDS " and data[84:88] in (b"DXT1", b"DXT3", b"DXT5") and not any(data[80:84]):
+        data[80] = 4
+    return Image.open(BytesIO(data)).convert("RGBA")
+
+
+def is_green_panel(r, g, b):
+    other = max(r, b)
+    return g - other >= 8 and g >= other * 1.14
+
+
+def metal_color(r, g, b, a):
+    if not is_green_panel(r, g, b):
+        return r, g, b, a
+    intensity = (g / 255) ** 0.65
+    for (low, dark), (high, bright) in zip(PALETTE, PALETTE[1:]):
+        if intensity <= high:
+            mix = max(0, (intensity - low) / (high - low))
+            return tuple(round(left + (right - left) * mix) for left, right in zip(dark, bright)) + (a,)
+    return PALETTE[-1][1] + (a,)
+
+
+def light_color(r, g, b, a):
+    intensity = max(r, g, b) / 255
+    red = min(1.0, intensity * 1.24)
+    green = red * (0.58 + 0.27 * intensity)
+    blue = red * (0.22 + 0.51 * intensity ** 2.2)
+    return round(255 * red), round(255 * green), round(255 * blue), a
+
+
+def sheen(r, g, b, a):
+    if not is_green_panel(r, g, b):
+        return 255, 255, 255, 0
+    shine = round(170 * (g / 255) ** 0.70)
+    return 255, 255, 255, shine
+
+
+def repalette(source, output, transform):
+    image = decode(source)
+    pixels = image.get_flattened_data() if hasattr(image, "get_flattened_data") else image.getdata()
+    image.putdata([transform(*pixel) for pixel in pixels])
+    image.save(output)
+
+
+parser = ArgumentParser()
+parser.add_argument("exported_textures", type=Path)
+args = parser.parse_args()
+art = Path(__file__).parent / "GoldShield2004" / "Textures"
+art.mkdir(parents=True, exist_ok=True)
+for original, output, transform in (
+    ("Skins.ShieldTex0", "GoldMetal", metal_color),
+    ("Skins.ShieldTex0", "GoldMetalSheen", sheen),
+    ("Shield.shield_elec_green_a", "GoldShieldFlow", light_color),
+    ("Shield.shield_elec_green_rip_a", "GoldShieldRipple", light_color),
+    ("Shield.ShieldSpark", "GoldShieldSpark", light_color),
+    ("Shock.shock_ring_b", "GoldImpactRing", light_color),
+):
+    repalette(args.exported_textures / f"{original}.dds", art / f"{output}.tga", transform)
