@@ -23,9 +23,9 @@ static function Shader MetalMaterial()
     if (default.Metal == None)
     {
         Tint = new(None) class'ConstantColor';
-        Gold.R = 255;
-        Gold.G = 154;
-        Gold.B = 60;
+        Gold.R = 194;
+        Gold.G = 132;
+        Gold.B = 40;
         Gold.A = 255;
         Tint.Color = Gold;
         Reflection = new(None) class'Combiner';

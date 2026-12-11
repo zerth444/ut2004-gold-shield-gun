@@ -5,13 +5,14 @@ from pathlib import Path
 from PIL import Image
 
 
+GOLD_BRIGHTNESS = 0.76
 PALETTE = (
     (0.00, (19, 9, 2)),
-    (0.18, (102, 52, 9)),
-    (0.42, (216, 119, 23)),
-    (0.68, (241, 159, 47)),
-    (0.86, (249, 187, 94)),
-    (1.00, (255, 224, 159)),
+    (0.18, (104, 57, 6)),
+    (0.42, (221, 146, 12)),
+    (0.68, (246, 180, 34)),
+    (0.86, (255, 208, 82)),
+    (1.00, (255, 237, 154)),
 )
 
 
@@ -34,8 +35,9 @@ def metal_color(r, g, b, a):
     for (low, dark), (high, bright) in zip(PALETTE, PALETTE[1:]):
         if intensity <= high:
             mix = max(0, (intensity - low) / (high - low))
-            return tuple(round(left + (right - left) * mix) for left, right in zip(dark, bright)) + (a,)
-    return PALETTE[-1][1] + (a,)
+            return tuple(round(GOLD_BRIGHTNESS * (left + (right - left) * mix))
+                         for left, right in zip(dark, bright)) + (a,)
+    return tuple(round(GOLD_BRIGHTNESS * channel) for channel in PALETTE[-1][1]) + (a,)
 
 
 def light_color(r, g, b, a):
