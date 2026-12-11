@@ -4,6 +4,7 @@ class GoldShieldArt extends Object abstract;
 
 #exec TEXTURE IMPORT NAME=GoldMetal FILE=Textures\GoldMetal.tga GROUP=Art LODSET=3
 #exec TEXTURE IMPORT NAME=GoldMetalSheen FILE=Textures\GoldMetalSheen.tga GROUP=Art LODSET=3
+#exec TEXTURE IMPORT NAME=GoldWeaponIcon FILE=Textures\GoldWeaponIcon.tga GROUP=Art MIPS=OFF LODSET=0 UCLAMPMODE=CLAMP VCLAMPMODE=CLAMP
 #exec TEXTURE IMPORT NAME=GoldShieldFlow FILE=Textures\GoldShieldFlow.tga GROUP=Art LODSET=3
 #exec TEXTURE IMPORT NAME=GoldShieldRipple FILE=Textures\GoldShieldRipple.tga GROUP=Art LODSET=3
 #exec TEXTURE IMPORT NAME=GoldShieldSpark FILE=Textures\GoldShieldSpark.tga GROUP=Art LODSET=3 UCLAMPMODE=CLAMP VCLAMPMODE=CLAMP
@@ -23,8 +24,8 @@ static function Shader MetalMaterial()
     {
         Tint = new(None) class'ConstantColor';
         Gold.R = 255;
-        Gold.G = 201;
-        Gold.B = 111;
+        Gold.G = 174;
+        Gold.B = 52;
         Gold.A = 255;
         Tint.Color = Gold;
         Reflection = new(None) class'Combiner';

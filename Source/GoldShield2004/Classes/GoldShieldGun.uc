@@ -92,6 +92,8 @@ defaultproperties
     AttachmentClass=class'GoldShieldAttachment'
     PickupClass=class'GoldShieldPickup'
     Skins(0)=Texture'GoldShield2004.Art.GoldMetal'
+    IconMaterial=Texture'GoldShield2004.Art.GoldWeaponIcon'
+    IconCoords=(X1=2,Y1=2,X2=74,Y2=40)
     HudColor=(R=237,G=173,B=77,A=255)
     CustomCrosshairColor=(R=237,G=173,B=77,A=255)
 }

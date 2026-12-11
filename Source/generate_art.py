@@ -6,11 +6,12 @@ from PIL import Image
 
 
 PALETTE = (
-    (0.00, (14, 8, 3)),
-    (0.18, (100, 65, 20)),
-    (0.42, (220, 160, 56)),
-    (0.70, (255, 209, 113)),
-    (1.00, (255, 245, 206)),
+    (0.00, (19, 9, 2)),
+    (0.18, (104, 57, 6)),
+    (0.42, (221, 146, 12)),
+    (0.68, (246, 180, 34)),
+    (0.86, (255, 208, 82)),
+    (1.00, (255, 237, 154)),
 )
 
 
@@ -52,15 +53,15 @@ def sheen(r, g, b, a):
     return 255, 255, 255, shine
 
 
-def repalette(source, output, transform):
-    image = decode(source)
+def apply_palette(image, transform):
     pixels = image.get_flattened_data() if hasattr(image, "get_flattened_data") else image.getdata()
     image.putdata([transform(*pixel) for pixel in pixels])
-    image.save(output)
+    return image
 
 
 parser = ArgumentParser()
 parser.add_argument("exported_textures", type=Path)
+parser.add_argument("--hud", type=Path, help="Generic.HUD.dds exported from HudContent.utx")
 args = parser.parse_args()
 art = Path(__file__).parent / "GoldShield2004" / "Textures"
 art.mkdir(parents=True, exist_ok=True)
@@ -72,4 +73,11 @@ for original, output, transform in (
     ("Shield.ShieldSpark", "GoldShieldSpark", light_color),
     ("Shock.shock_ring_b", "GoldImpactRing", light_color),
 ):
-    repalette(args.exported_textures / f"{original}.dds", art / f"{output}.tga", transform)
+    source = decode(args.exported_textures / f"{original}.dds")
+    apply_palette(source, transform).save(art / f"{output}.tga")
+
+if args.hud is not None:
+    icon = decode(args.hud).crop((169, 39, 241, 77))
+    atlas = Image.new("RGBA", (128, 64))
+    atlas.paste(apply_palette(icon, metal_color), (2, 2))
+    atlas.save(art / "GoldWeaponIcon.tga")
