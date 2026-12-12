@@ -52,7 +52,8 @@ def sheen(r, g, b, a):
     if not is_green_panel(r, g, b):
         return 255, 255, 255, 0
     shine = round(170 * (g / 255) ** 0.70)
-    return 255, 255, 255, shine
+    # Blend 85% of the polished reflection into the original panel texture.
+    return 255, 255, 255, int(0.85 * min(255, int(shine * 2.05 + 0.5)) + 0.5)
 
 
 def apply_palette(image, transform):

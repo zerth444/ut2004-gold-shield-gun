@@ -91,6 +91,7 @@ defaultproperties
     FireModeClass(1)=class'GoldShieldAltFire'
     AttachmentClass=class'GoldShieldAttachment'
     PickupClass=class'GoldShieldPickup'
+    HighDetailOverlay=None
     Skins(0)=Texture'GoldShield2004.Art.GoldMetal'
     IconMaterial=Texture'GoldShield2004.Art.GoldWeaponIcon'
     IconCoords=(X1=2,Y1=2,X2=74,Y2=40)

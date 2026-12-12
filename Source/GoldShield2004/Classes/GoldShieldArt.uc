@@ -1,6 +1,11 @@
 class GoldShieldArt extends Object abstract;
 
-#exec OBJ LOAD FILE=CubeMaps.utx
+#exec TEXTURE IMPORT NAME=Aurum0 FILE=Textures\Aurum0.tga GROUP=Art LODSET=3
+#exec TEXTURE IMPORT NAME=Aurum1 FILE=Textures\Aurum1.tga GROUP=Art LODSET=3
+#exec TEXTURE IMPORT NAME=Aurum2 FILE=Textures\Aurum2.tga GROUP=Art LODSET=3
+#exec TEXTURE IMPORT NAME=Aurum3 FILE=Textures\Aurum3.tga GROUP=Art LODSET=3
+#exec TEXTURE IMPORT NAME=Aurum4 FILE=Textures\Aurum4.tga GROUP=Art LODSET=3
+#exec TEXTURE IMPORT NAME=Aurum5 FILE=Textures\Aurum5.tga GROUP=Art LODSET=3
 
 #exec TEXTURE IMPORT NAME=GoldMetal FILE=Textures\GoldMetal.tga GROUP=Art LODSET=3
 #exec TEXTURE IMPORT NAME=GoldMetalSheen FILE=Textures\GoldMetalSheen.tga GROUP=Art LODSET=3
@@ -12,35 +17,31 @@ class GoldShieldArt extends Object abstract;
 
 var transient FinalBlend Live;
 var transient FinalBlend Hit;
-var transient Shader Metal;
+var transient Combiner Metal;
 
-static function Shader MetalMaterial()
+static function Combiner MetalMaterial()
 {
-    local ConstantColor Tint;
-    local Combiner Reflection;
-    local Color Gold;
+    local Cubemap Studio;
+    local TexEnvMap Reflection;
 
     if (default.Metal == None)
     {
-        Tint = new(None) class'ConstantColor';
-        Gold.R = 194;
-        Gold.G = 132;
-        Gold.B = 40;
-        Gold.A = 255;
-        Tint.Color = Gold;
-        Reflection = new(None) class'Combiner';
-        Reflection.Material1 = TexEnvMap'CubeMaps.Kretzig.geothermalTexEnv';
-        Reflection.Material2 = Tint;
-        Reflection.CombineOperation = CO_Multiply;
-        Reflection.AlphaOperation = AO_Use_Alpha_From_Material1;
-
-        default.Metal = new(None) class'Shader';
-        default.Metal.Diffuse = Texture'GoldShield2004.Art.GoldMetal';
-        default.Metal.FallbackMaterial = default.Metal.Diffuse;
-        default.Metal.SelfIllumination = Texture'GoldShield2004.Art.GoldMetal';
-        default.Metal.SelfIlluminationMask = Texture'GoldShield2004.Art.GoldMetalSheen';
-        default.Metal.Specular = Reflection;
-        default.Metal.SpecularityMask = default.Metal.SelfIlluminationMask;
+        Studio = new(None) class'Cubemap';
+        Studio.Faces[0] = Texture'GoldShield2004.Art.Aurum0';
+        Studio.Faces[1] = Texture'GoldShield2004.Art.Aurum1';
+        Studio.Faces[2] = Texture'GoldShield2004.Art.Aurum2';
+        Studio.Faces[3] = Texture'GoldShield2004.Art.Aurum3';
+        Studio.Faces[4] = Texture'GoldShield2004.Art.Aurum4';
+        Studio.Faces[5] = Texture'GoldShield2004.Art.Aurum5';
+        Reflection = new(None) class'TexEnvMap';
+        Reflection.Material = Studio;
+        Reflection.EnvMapType = EM_WorldSpace;
+        default.Metal = new(None) class'Combiner';
+        default.Metal.CombineOperation = CO_AlphaBlend_With_Mask;
+        default.Metal.Material1 = Texture'GoldShield2004.Art.GoldMetal';
+        default.Metal.FallbackMaterial = default.Metal.Material1;
+        default.Metal.Material2 = Reflection;
+        default.Metal.Mask = Texture'GoldShield2004.Art.GoldMetalSheen';
     }
     return default.Metal;
 }
